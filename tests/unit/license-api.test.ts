@@ -216,3 +216,22 @@ describe('POST /api/deactivate', () => {
     expect((await call(deactivate(req({ token, licenseKey: KEY })))).status).toBe(500);
   });
 });
+
+describe('device slots (Gumroad uses count)', () => {
+  it('only activate increments; recheck never does; deactivate only decrements', async () => {
+    const token = await freshToken(); // activate
+    await call(recheck(req({ token, licenseKey: KEY })));
+    await call(recheck(req({ token, licenseKey: KEY })));
+    await call(deactivate(req({ token, licenseKey: KEY })));
+    const sent = gumroad.mock.calls.map((_c, i) => sentTo(i));
+    const verifies = sent.filter((c) => c.url.endsWith('/licenses/verify'));
+    expect(verifies.map((c) => c.params.increment_uses_count)).toEqual(['true', 'false', 'false']);
+    const decrements = sent.filter((c) => c.url.endsWith('/licenses/decrement_uses_count'));
+    expect(decrements).toHaveLength(1);
+    expect(decrements[0]).toMatchObject({
+      method: 'PUT',
+      params: { access_token: 'seller-token', product_id: 'prod_1', license_key: KEY },
+    });
+    expect(sent).toHaveLength(4);
+  });
+});

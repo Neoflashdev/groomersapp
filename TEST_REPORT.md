@@ -9,7 +9,7 @@ Command: `npm run test:all` (typecheck → lint → unit + coverage → build �
 |---|---|
 | `npm run typecheck` | ✅ pass, 0 errors |
 | `npm run lint` | ✅ pass, 0 problems |
-| `npm test`: unit/component (Vitest) | ✅ **149 / 149 passed**, 14 files (90 from v1, 59 new for licensing) |
+| `npm test`: unit/component (Vitest) | ✅ **150 / 150 passed**, 14 files (90 from v1, 60 new for licensing) |
 | Coverage, `src/domain` | ✅ **100 % lines**, 100 % functions, 96.6 % branches |
 | Coverage, `src/license` | ✅ **99.6 % lines**, 98.1 % functions, 94.4 % branches |
 | Coverage, `api/` | ✅ **100 % lines**, 100 % functions, 94.9 % branches (the 90 % line threshold in `vitest.config.ts` is enforced on all three areas together; each is above 90 % on its own) |
@@ -204,6 +204,7 @@ Command: `npm run test:all` (typecheck → lint → unit + coverage → build �
 - ✅ POST /api/deactivate › decrements the uses count
 - ✅ POST /api/deactivate › says so when it cannot free the slot
 - ✅ POST /api/deactivate › requires a matching token and configuration
+- ✅ device slots (Gumroad uses count) › only activate increments; recheck never does; deactivate only decrements
 
 **license-token.test.ts**
 
@@ -309,7 +310,7 @@ Fixes made after reviewing the screenshots (code changes, not test changes):
 7. Demo: 12 demo clients and the banner; a client added in the demo is gone after reload; the real database still holds exactly its one real record; backup export and import are disabled; the banner's Activate leads to the activation screen. axe passes on two demo screens.
 8. Settings → License shows the masked key (`••••-9876`) and never the full key; Deactivate asks for confirmation (mentioning backup) and returns to activation, also after a reload.
 
-**Unit tests added (59).** `license-token` (token round trip, tampered payload and signature, wrong key, junk; every state-machine transition and boundary including clock set back and grace expiry; no private JWK in the repository), `license-api` (27 cases with Gumroad mocked: valid key, 404, refunded, chargebacked, disputed won/lost, device limit with decrement, decrement skipped without an access token, timeout, bad body, oversized body, wrong origin, missing configuration, recheck, deactivate), `license-client` (21 cases: storage, activation, re-check, revocation, backup and delete-all interaction, demo mode, all screens).
+**Unit tests added (60).** `license-token` (token round trip, tampered payload and signature, wrong key, junk; every state-machine transition and boundary including clock set back and grace expiry; no private JWK in the repository), `license-api` (28 cases with Gumroad mocked, including one that pins the device-slot rule (only `activate` increments the uses count, re-checks send `increment_uses_count=false`, deactivate only decrements with `PUT` and `access_token`, `product_id`, `license_key`): valid key, 404, refunded, chargebacked, disputed won/lost, device limit with decrement, decrement skipped without an access token, timeout, bad body, oversized body, wrong origin, missing configuration, recheck, deactivate), `license-client` (21 cases: storage, activation, re-check, revocation, backup and delete-all interaction, demo mode, all screens).
 
 **Found by the new tests and fixed in the code.**
 - `16-license`: after activating, the app opened Today instead of Settings, because first-run detection checked for an empty business name but the default is "My Grooming". It now checks that the profile was never filled in.
@@ -321,7 +322,9 @@ Fixes made after reviewing the screenshots (code changes, not test changes):
 
 **Screenshots** (not committed; `npm run test:e2e` regenerates them): `screenshots/license/activation-*.png`, `demo-today-*.png`, `grace-expired-*.png`, `revoked-*.png`, at desktop 1440×900 and Pixel 7 (412×839).
 
-**Limits of this testing.** Gumroad was never contacted: its answers are mocked, taken from the API documentation. The decrement endpoint's parameters rest on the spec and the sibling enable/disable endpoints. Nothing was tested against a real Vercel deployment (the functions run under Vitest as plain functions), so the first real purchase on a deployed copy is the final check. Vercel's handling of the `.js` import extensions and the named `POST` exports follows its documentation but was not run here.
+**Gumroad calls checked against the official docs (gumroad.com/api, 12/22/2026):** `POST /v2/licenses/verify` takes `product_id`, `license_key`, `increment_uses_count`; `PUT /v2/licenses/decrement_uses_count` takes `access_token`, `product_id`, `license_key`. The code sends exactly these. This replaces the earlier caveat about the decrement endpoint.
+
+**Limits of this testing.** Gumroad was never contacted: its answers are mocked, taken from the API documentation. Nothing was tested against a real Vercel deployment (the functions run under Vitest as plain functions), so the first real purchase on a deployed copy is the final check. Vercel's handling of the `.js` import extensions and the named `POST` exports follows its documentation but was not run here.
 
 ## Known limitations
 
