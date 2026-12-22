@@ -7,8 +7,8 @@ test('manifest is valid and the service worker is active', async ({ page, reques
   const res = await request.get(href!);
   expect(res.ok()).toBe(true);
   const m = await res.json();
-  expect(m.name).toBe('GroomBook');
-  expect(m.short_name).toBe('GroomBook');
+  expect(m.name).toBe('GroomDue');
+  expect(m.short_name).toBe('GroomDue');
   expect(m.display).toBe('standalone');
   expect(m.start_url).toBe('/');
   expect(m.theme_color).toMatch(/^#[0-9a-f]{6}$/i);

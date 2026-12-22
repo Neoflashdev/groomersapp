@@ -239,7 +239,7 @@ describe('license screens', () => {
 
   it('asks for a key, shows errors, then opens the app', async () => {
     renderGate();
-    await screen.findByRole('heading', { name: 'Activate GroomBook' });
+    await screen.findByRole('heading', { name: 'Activate GroomDue' });
     expect(screen.queryByText('the app')).not.toBeInTheDocument();
     press('Activate');
     expect(screen.getByTestId('license-error')).toHaveTextContent('whole license key');
@@ -312,15 +312,15 @@ describe('license screens', () => {
     await screen.findByRole('heading', { name: 'This license was refunded or cancelled' });
     expect(screen.getByRole('link', { name: 'Email support' })).toHaveAttribute('href', 'mailto:help@example.com');
     press('Enter a license key');
-    expect(await screen.findByRole('heading', { name: 'Activate GroomBook' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Activate GroomDue' })).toBeInTheDocument();
   });
 
   it('works without buy and support settings', async () => {
     vi.stubEnv('VITE_BUY_URL', '');
     vi.stubEnv('VITE_SUPPORT_EMAIL', '');
     renderGate();
-    await screen.findByRole('heading', { name: 'Activate GroomBook' });
-    expect(screen.queryByRole('link', { name: 'Buy GroomBook' })).not.toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'Activate GroomDue' });
+    expect(screen.queryByRole('link', { name: 'Buy GroomDue' })).not.toBeInTheDocument();
     expect(screen.getByText(/Contact the seller/)).toBeInTheDocument();
   });
 
@@ -339,6 +339,6 @@ describe('license screens', () => {
     api.mockImplementation(async () => reply({ released: false }));
     press('Deactivate this device');
     fireEvent.click(await screen.findByTestId('confirm-ok'));
-    expect(await screen.findByRole('heading', { name: 'Activate GroomBook' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Activate GroomDue' })).toBeInTheDocument();
   });
 });

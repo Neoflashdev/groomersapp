@@ -1,19 +1,19 @@
-# GroomBook — Quick Guide
+# GroomDue — Quick Guide
 
-GroomBook keeps your client records, rebooking and payments on your own phone or computer. It works without internet, and nothing is sent anywhere.
+GroomDue keeps your client records, rebooking and payments on your own phone or computer. It works without internet, and nothing is sent anywhere.
 
-## Activating GroomBook
+## Activating GroomDue
 
-The first time you open GroomBook it asks for your **license key**.
+The first time you open GroomDue it asks for your **license key**.
 
-1. Find the key in the receipt email Gumroad sent you, or in your Gumroad library next to GroomBook.
+1. Find the key in the receipt email Gumroad sent you, or in your Gumroad library next to GroomDue.
 2. Type or paste it into **License key** and tap **Activate**. You need internet for this step only.
-3. That's it. GroomBook now works without internet, on this device.
+3. That's it. GroomDue now works without internet, on this device.
 
 Good to know:
 
-- One key works on up to **3 devices** (for example your phone, tablet and laptop). To move GroomBook, open **More → Settings → License** on the old device and tap **Deactivate this device**. Back up first (section 7).
-- About once a month GroomBook quietly checks your license when you are online. You will not notice. If a device stays offline for a very long time (about two months past that check), GroomBook asks you to **connect to the internet once**. Your clients are safe, and you can still tap **Export backup** on that screen.
+- One key works on up to **3 devices** (for example your phone, tablet and laptop). To move GroomDue, open **More → Settings → License** on the old device and tap **Deactivate this device**. Back up first (section 7).
+- About once a month GroomDue quietly checks your license when you are online. You will not notice. If a device stays offline for a very long time (about two months past that check), GroomDue asks you to **connect to the internet once**. Your clients are safe, and you can still tap **Export backup** on that screen.
 - Not sure yet? Tap **Try the demo** on the first screen. It shows made-up clients, resets every time you open the app, and never touches your real records.
 - A refunded purchase stops working. You can still export a backup of your records.
 - Trouble? Use the **Email support** link on the activation screen.
@@ -24,7 +24,7 @@ Good to know:
 - **Android:** open the link in Chrome. Tap **Install app** (or the ⋮ menu → **Install app**).
 - **Computer:** click **Install app** at the top of the screen.
 
-Open GroomBook from its new icon. Want to look around first? Tap **Load demo data** (you can delete it later in **More → Backup & data**).
+Open GroomDue from its new icon. Want to look around first? Tap **Load demo data** (you can delete it later in **More → Backup & data**).
 
 Tip: go to **More → Settings** and fill in your business name, your name and phone. These appear on receipts and in your text messages.
 
@@ -79,9 +79,9 @@ Your data lives only on this device. If the phone is lost or reset, the data is 
 
 1. Go to **More → Backup & data → Export full backup** at least once a week.
 2. Save the file somewhere safe: email it to yourself, or put it in Google Drive, iCloud or Dropbox.
-3. To restore on a new phone: install GroomBook, go to **Backup & data → Choose backup file**, and pick **Replace all**.
+3. To restore on a new phone: install GroomDue, go to **Backup & data → Choose backup file**, and pick **Replace all**.
 
-The Today screen reminds you when your last backup is more than a week old. Tap **Protect my data** if you see it, so the phone doesn't clear GroomBook's storage when space runs low.
+The Today screen reminds you when your last backup is more than a week old. Tap **Protect my data** if you see it, so the phone doesn't clear GroomDue's storage when space runs low.
 
 ## More
 

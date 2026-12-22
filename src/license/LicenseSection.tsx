@@ -28,7 +28,7 @@ export function LicenseSection() {
     const ok = await confirm({
       title: 'Deactivate this device?',
       message:
-        'GroomBook will ask for a license key before it opens here again. Your records stay on this device. Export a backup first from Backup & data.',
+        'GroomDue will ask for a license key before it opens here again. Your records stay on this device. Export a backup first from Backup & data.',
       confirmLabel: 'Deactivate',
       danger: true,
     });

@@ -35,6 +35,6 @@ test('works fully offline after the first load', async ({ page, context }) => {
 
   // Manifest and assets come from the cache
   const manifest = await page.evaluate(async () => (await fetch('/manifest.webmanifest')).json());
-  expect(manifest.name).toBe('GroomBook');
+  expect(manifest.name).toBe('GroomDue');
   await context.setOffline(false);
 });

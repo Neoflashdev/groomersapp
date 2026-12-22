@@ -1,8 +1,8 @@
-# GroomBook
+# GroomDue
 
 An offline-first Progressive Web App for solo and mobile dog groomers in the USA.
 
-GroomBook is a pet-first record book and rebooking tool:
+GroomDue is a pet-first record book and rebooking tool:
 
 - Owners with many pets; full pet profiles with groom history (style, blade, coat condition, before/after photos)
 - Rabies / vaccine expiry tracking with alerts
@@ -16,6 +16,8 @@ GroomBook is a pet-first record book and rebooking tool:
 **There is no cloud and no login.** All business data stays on the device in IndexedDB, and the app works fully offline after the first load. The only server code is a small license check (see [License activation](#license-activation-gumroad)); it never sees client data.
 
 The app name lives in one place: `src/config.ts` (`APP_NAME`), plus the PWA manifest strings in `vite.config.ts` and the `<title>` in `index.html`.
+
+Internally some identifiers still say `groombook` on purpose, so existing installs keep their data and licenses after the rename from GroomBook: `APP_SLUG` and the IndexedDB database names (`groombook`, `groombook-demo`), the `gb-*` localStorage keys, and the backup file format and file names (`groombook-backup`). Do not change them.
 
 ## Tech stack
 
@@ -83,7 +85,7 @@ Money is stored as integer cents everywhere. See `DECISIONS.md` for all design d
 
 ## License activation (Gumroad)
 
-The public app link is not free to use. On first open GroomBook shows an activation screen; a buyer enters the **Gumroad license key** from their receipt once, and from then on the app works fully offline as before. "Try the demo" lets anyone look around first, with fake data in a separate database.
+The public app link is not free to use. On first open GroomDue shows an activation screen; a buyer enters the **Gumroad license key** from their receipt once, and from then on the app works fully offline as before. "Try the demo" lets anyone look around first, with fake data in a separate database.
 
 How it works:
 
@@ -125,7 +127,7 @@ A client-side PWA can be modified by a determined technical person, and this gat
 
 ## Deploy
 
-GroomBook is a static site. Any static host works; it must serve `index.html` for unknown paths (SPA fallback) and must not cache `sw.js` aggressively.
+GroomDue is a static site. Any static host works; it must serve `index.html` for unknown paths (SPA fallback) and must not cache `sw.js` aggressively.
 
 ### Vercel
 
@@ -147,9 +149,9 @@ HTTPS is required for installation and the service worker (both hosts provide it
 
 **iPhone / iPad (Safari):** open the app link in Safari → tap the **Share** button → **Add to Home Screen** → **Add**. Open it from the new home-screen icon.
 
-**Android (Chrome):** open the link in Chrome → tap **Install app** in GroomBook (or Chrome's menu ⋮ → **Install app** / **Add to Home screen**).
+**Android (Chrome):** open the link in Chrome → tap **Install app** in GroomDue (or Chrome's menu ⋮ → **Install app** / **Add to Home screen**).
 
-**Computer (Chrome / Edge):** click **Install app** in GroomBook's header, or the install icon in the address bar.
+**Computer (Chrome / Edge):** click **Install app** in GroomDue's header, or the install icon in the address bar.
 
 After the first load the app works without internet. When a new version is published, a "Update available — Reload" message appears.
 

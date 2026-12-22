@@ -22,8 +22,8 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'GroomBook',
-        short_name: 'GroomBook',
+        name: 'GroomDue',
+        short_name: 'GroomDue',
         description: 'Offline record book and rebooking tool for dog groomers',
         theme_color: '#1f7a74',
         background_color: '#ffffff',

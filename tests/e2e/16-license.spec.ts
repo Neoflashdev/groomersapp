@@ -5,7 +5,7 @@ import { test, expect, openApp, createClient, licenseRecord, testToken, TEST_KEY
 const HTTP_ERROR = /Failed to load resource: the server responded with a status of/;
 
 const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { level: 1, name });
-const activation = (page: Page) => heading(page, 'Activate GroomBook');
+const activation = (page: Page) => heading(page, 'Activate GroomDue');
 
 /** Mock /api/activate the way the real function answers. Nothing reaches Gumroad. */
 async function mockActivate(page: Page) {
@@ -86,7 +86,7 @@ test.describe('new visitor', () => {
     }
     await page.getByText('Where do I find my key?').click();
     await expect(page.getByText(/Gumroad library/)).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Buy GroomBook' })).toHaveAttribute('href', 'https://example.com/buy');
+    await expect(page.getByRole('link', { name: 'Buy GroomDue' })).toHaveAttribute('href', 'https://example.com/buy');
     await expectAccessible(page, 'activation');
     await snapshot(page, 'activation');
   });

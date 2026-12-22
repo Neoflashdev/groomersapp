@@ -1,5 +1,4 @@
 import type { Settings } from '@/db/schema';
-import { APP_NAME } from '@/config';
 
 export const DEFAULT_TEMPLATES = {
   rebook:
@@ -28,13 +27,16 @@ export const DEFAULT_POLICIES = `1. Pets must be current on rabies vaccination. 
 6. Please give at least 24 hours notice to cancel. Repeated no-shows may require a deposit.
 7. Photos of your pet may be taken for grooming records.`;
 
+/** The groomer's own business name, not the app's. Fixed so renaming the app never changes stored or default data. */
+export const DEFAULT_BUSINESS_NAME = 'My Grooming';
+
 export function defaultSettings(nowIso: string, timezone?: string): Settings {
   return {
     id: 'settings',
     createdAt: nowIso,
     updatedAt: nowIso,
     deletedAt: null,
-    businessName: APP_NAME === 'GroomBook' ? 'My Grooming' : APP_NAME,
+    businessName: DEFAULT_BUSINESS_NAME,
     groomerName: '',
     phone: '',
     email: '',

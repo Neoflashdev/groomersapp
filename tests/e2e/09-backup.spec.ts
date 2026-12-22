@@ -60,7 +60,7 @@ test('backup round trip is lossless; corrupted import changes nothing', async ({
   await expect(page.getByTestId('import-error')).toBeVisible();
   const foreign = JSON.stringify({ hello: 'world' });
   await page.getByTestId('import-input').setInputFiles({ name: 'other.json', mimeType: 'application/json', buffer: Buffer.from(foreign) });
-  await expect(page.getByTestId('import-error')).toContainText('not a GroomBook backup');
+  await expect(page.getByTestId('import-error')).toContainText('not a GroomDue backup');
   const tampered = JSON.parse(first.text);
   tampered.tables.pets[0].name = 123;
   await page.getByTestId('import-input').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(tampered)) });

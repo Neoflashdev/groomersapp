@@ -44,7 +44,7 @@ export function ActivationScreen({ onActivated }: { onActivated: () => Promise<v
     setError(null);
     try {
       await activate(key);
-      toast('GroomBook is activated. Thank you!');
+      toast('GroomDue is activated. Thank you!');
       await onActivated();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Activation failed. Please try again.');
@@ -53,8 +53,8 @@ export function ActivationScreen({ onActivated }: { onActivated: () => Promise<v
   };
 
   return (
-    <LicenseShell title="Activate GroomBook">
-      <p>Enter your license key once. After that GroomBook works without internet.</p>
+    <LicenseShell title="Activate GroomDue">
+      <p>Enter your license key once. After that GroomDue works without internet.</p>
       {!online && <ErrorText>You are offline. Activation needs an internet connection.</ErrorText>}
       <form onSubmit={submit} className="space-y-3" noValidate>
         <TextInput
@@ -75,7 +75,7 @@ export function ActivationScreen({ onActivated }: { onActivated: () => Promise<v
       <details>
         <summary className="flex min-h-11 cursor-pointer items-center font-medium underline">Where do I find my key?</summary>
         <p className="text-slate-700 dark:text-slate-300">
-          It is in the receipt email Gumroad sent you after you bought GroomBook, and in your Gumroad library
+          It is in the receipt email Gumroad sent you after you bought GroomDue, and in your Gumroad library
           (gumroad.com/library) next to the product.
         </p>
       </details>
@@ -83,7 +83,7 @@ export function ActivationScreen({ onActivated }: { onActivated: () => Promise<v
         <p>
           No key yet?{' '}
           <a className="inline-flex min-h-11 items-center font-medium underline" href={buyUrl()} target="_blank" rel="noreferrer">
-            Buy GroomBook
+            Buy GroomDue
           </a>
         </p>
       )}

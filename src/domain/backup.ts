@@ -88,11 +88,11 @@ export function parseBackup(text: string): ParseResult {
     return { ok: false, error: 'This file is not a valid backup (it could not be read as JSON).' };
   }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    return { ok: false, error: 'This file is not a GroomBook backup.' };
+    return { ok: false, error: 'This file is not a GroomDue backup.' };
   }
   const obj = raw as Record<string, unknown>;
   if (obj.format !== BACKUP_FORMAT) {
-    return { ok: false, error: 'This file is not a GroomBook backup.' };
+    return { ok: false, error: 'This file is not a GroomDue backup.' };
   }
   if (typeof obj.schemaVersion !== 'number' || obj.schemaVersion < 1) {
     return { ok: false, error: 'This backup is from an unsupported old version and cannot be imported.' };

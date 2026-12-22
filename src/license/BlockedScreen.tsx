@@ -25,8 +25,8 @@ export function BlockedScreen({ state, onChange }: { state: 'grace_expired' | 'r
     <LicenseShell title={revoked ? 'This license was refunded or cancelled' : 'Connect to the internet once to confirm your license'}>
       <p>
         {revoked
-          ? 'GroomBook can no longer be used with this key. Your client records are still on this device, and you can save a copy.'
-          : 'It has been a while since GroomBook could check your license. Your client records are safe on this device.'}
+          ? 'GroomDue can no longer be used with this key. Your client records are still on this device, and you can save a copy.'
+          : 'It has been a while since GroomDue could check your license. Your client records are safe on this device.'}
       </p>
       {error && <ErrorText>{error}</ErrorText>}
       <Button variant="primary" block disabled={busy} onClick={retry}>

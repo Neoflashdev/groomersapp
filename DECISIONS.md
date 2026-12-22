@@ -82,3 +82,8 @@ Choices made where the spec was silent or ambiguous. Each is the simplest option
 52. **Service worker:** `/api/*` is excluded from the navigation fallback, and `vercel.json` does not rewrite `/api/` to `index.html`.
 53. **Cloudflare Pages** is no longer a complete deployment target (the functions only run on Vercel). The README says so.
 54. **Honest limits** (also in README): a client-side PWA can be modified by a determined technical person; the gate stops casual link and key sharing beyond the device limit. No obfuscation. Without a database, someone with a valid key could call `deactivate` repeatedly to free slots; Gumroad's use count is only as strong as that.
+
+## Rename (GroomBook → GroomDue)
+
+55. **Visible name is GroomDue** (`APP_NAME`, PWA manifest `name`/`short_name`, `<title>`, activation and blocking screens, the "not a GroomDue backup" message, README, USER_GUIDE, TEST_REPORT). **Unchanged on purpose:** `APP_SLUG` and the IndexedDB names (`groombook`, `groombook-demo`), the `gb-*` localStorage keys, the backup `format` value and file names (`groombook-backup`), the `GroomBookDB` class and the npm package name, so existing data, backups and activated licenses keep working. The `settings` row ids and the signed token format do not contain the app name.
+56. **Default business name** is a fixed constant (`DEFAULT_BUSINESS_NAME = 'My Grooming'` in `src/domain/defaults.ts`) instead of a comparison with `APP_NAME`, so the app name can change without changing the default business name that new profiles, receipts and the first-run check rely on. Existing profiles are unaffected.

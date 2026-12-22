@@ -1,4 +1,4 @@
-# GroomBook v1.1 — Test report
+# GroomDue v1.1 — Test report
 
 Run date: 12/22/2026 · Node 20.19.1 · Windows 10 · Chromium (Playwright 1.49.1)
 Command: `npm run test:all` (typecheck → lint → unit + coverage → build → e2e on both projects). **Exit code 0.**
@@ -9,7 +9,7 @@ Command: `npm run test:all` (typecheck → lint → unit + coverage → build �
 |---|---|
 | `npm run typecheck` | ✅ pass, 0 errors |
 | `npm run lint` | ✅ pass, 0 problems |
-| `npm test`: unit/component (Vitest) | ✅ **150 / 150 passed**, 14 files (90 from v1, 60 new for licensing) |
+| `npm test`: unit/component (Vitest) | ✅ **163 / 163 passed**, 15 files (90 from v1; 73 added: licensing, the refund/dispute/disabled-key matrix for activate and recheck, and the app-identity test) |
 | Coverage, `src/domain` | ✅ **100 % lines**, 100 % functions, 96.6 % branches |
 | Coverage, `src/license` | ✅ **99.6 % lines**, 98.1 % functions, 94.4 % branches |
 | Coverage, `api/` | ✅ **100 % lines**, 100 % functions, 94.9 % branches (the 90 % line threshold in `vitest.config.ts` is enforced on all three areas together; each is above 90 % on its own) |
@@ -24,6 +24,61 @@ Command: `npm run test:all` (typecheck → lint → unit + coverage → build �
 | No private key in the repository | ✅ unit test scans every tracked and unignored file (`license-token.test.ts`) |
 
 ## Unit and component tests (Vitest), all passing
+
+**license-token.test.ts**
+
+- ✅ activation token › signs and verifies a round trip
+- ✅ activation token › rejects a tampered payload, tampered signature, wrong key and junk
+- ✅ license state machine › has no token → unlicensed, even if marked revoked
+- ✅ license state machine › is active up to and including recheckAfter
+- ✅ license state machine › needs a recheck after recheckAfter, through graceUntil
+- ✅ license state machine › expires after graceUntil
+- ✅ license state machine › revoked wins over time
+- ✅ license state machine › treats a clock set back more than a day as needs_recheck
+- ✅ license state machine › does not let a rewound clock undo an expired grace period
+- ✅ repository secrets › contains no private JWK
+- ✅ repository secrets › the detector does catch a real private key
+
+**license-api.test.ts**
+
+- ✅ POST /api/activate › returns a signed token for a valid key and counts the use
+- ✅ POST /api/activate › rejects: unknown key (404)
+- ✅ POST /api/activate › rejects: success false
+- ✅ POST /api/activate › rejects: refunded
+- ✅ POST /api/activate › rejects: chargebacked
+- ✅ POST /api/activate › rejects: open dispute
+- ✅ POST /api/activate › rejects: Gumroad 500
+- ✅ POST /api/activate › accepts a dispute the seller won
+- ✅ POST /api/activate › reports a Gumroad timeout as gumroad_unavailable
+- ✅ POST /api/activate › allows up to MAX_DEVICES, then refuses and gives the use back
+- ✅ POST /api/activate › honours a custom MAX_DEVICES
+- ✅ POST /api/activate › skips the decrement without an access token and logs a warning
+- ✅ POST /api/activate › still reports the limit if the decrement fails
+- ✅ POST /api/activate › rejects a bad body: not JSON
+- ✅ POST /api/activate › rejects a bad body: short key
+- ✅ POST /api/activate › rejects a bad body: bad device id
+- ✅ POST /api/activate › rejects a bad body: long label
+- ✅ POST /api/activate › rejects bodies over 2 KB, declared or actual
+- ✅ POST /api/activate › only accepts the app origin (localhost outside production)
+- ✅ POST /api/activate › refuses to run without its configuration, before touching Gumroad
+- ✅ POST /api/recheck › returns a fresh token without counting a use
+- ✅ POST /api/recheck › marks refunded purchases as revoked
+- ✅ POST /api/recheck › passes on invalid and unavailable
+- ✅ POST /api/recheck › rejects a forged token, another key, a bad body and missing config
+- ✅ POST /api/deactivate › decrements the uses count
+- ✅ POST /api/deactivate › says so when it cannot free the slot
+- ✅ POST /api/deactivate › requires a matching token and configuration
+- ✅ device slots (Gumroad uses count) › only activate increments; recheck never does; deactivate only decrements
+- ✅ Gumroad says no: activate and recheck both refuse › refunded
+- ✅ Gumroad says no: activate and recheck both refuse › chargebacked
+- ✅ Gumroad says no: activate and recheck both refuse › disputed, not won
+- ✅ Gumroad says no: activate and recheck both refuse › disputed, flags missing dispute_won
+- ✅ Gumroad says no: activate and recheck both refuse › refunded and dispute won (refund still wins)
+- ✅ Gumroad says no: activate and recheck both refuse › disabled key (404 with message)
+- ✅ Gumroad says no: activate and recheck both refuse › disabled key (200, success false)
+- ✅ Gumroad says no: activate and recheck both refuse › success but no purchase
+- ✅ Gumroad says no: activate and recheck both refuse › still accepts a dispute the seller won, on both
+- ✅ Gumroad says no: activate and recheck both refuse › never issues a token when Gumroad cannot be reached or answers badly
 
 **pricing.test.ts**
 
@@ -70,6 +125,22 @@ Command: `npm run test:all` (typecheck → lint → unit + coverage → build �
 - ✅ rebook › list sorted by most overdue and filters ineligible
 - ✅ rebook › nextUpcomingAppointment picks the earliest
 
+**license-client.test.tsx**
+
+- ✅ license client › creates one device id, stored in the database and mirrored
+- ✅ license client › activates and becomes active; the raw key is kept only for re-checks
+- ✅ license client › refuses tokens it cannot verify or that belong to another device
+- ✅ license client › reports server, network and offline errors
+- ✅ license client › a successful re-check returns the device to active
+- ✅ license client › a failed re-check keeps the old token; revocation is remembered
+- ✅ license client › notices a clock that was wound back
+- ✅ license client › does nothing on re-check without a license
+- ✅ license client › deactivates, keeping the device id
+- ✅ license client › survives "delete all data" and stays out of backups
+- ✅ license client › labels devices and masks keys
+- ✅ demo mode › is a session flag that reloads the app
+- ✅ demo mode › shows the banner and lets the app through without a license
+
 **backup.test.ts**
 
 - ✅ backup validation › accepts a valid file and counts records
@@ -82,11 +153,25 @@ Command: `npm run test:all` (typecheck → lint → unit + coverage → build �
 - ✅ merge › newer updatedAt wins, ties keep existing, new records added
 - ✅ merge › merges whole table sets
 
+**license-client.test.tsx**
+
+- ✅ license screens › asks for a key, shows errors, then opens the app
+- ✅ license screens › says when it is offline, and offers the demo and a backup of existing data
+- ✅ license screens › re-checks silently when due
+- ✅ license screens › keeps working when the silent re-check fails, and waits a day before retrying
+
 **reports-search.test.ts**
 
 - ✅ reports › summarizes a range
 - ✅ reports › csv escapes
 - ✅ search › by owner, pet, phone, breed
+
+**license-client.test.tsx**
+
+- ✅ license screens › blocks after the grace period, still exports, and Retry unlocks
+- ✅ license screens › shows the revoked screen with support, and can start over
+- ✅ license screens › works without buy and support settings
+- ✅ license screens › Settings shows the masked key and deactivates after confirming
 
 **format.test.ts**
 
@@ -122,45 +207,12 @@ Command: `npm run test:all` (typecheck → lint → unit + coverage → build �
 - ✅ templates › missing values render empty, never {placeholder} or undefined
 - ✅ templates › joinNames
 
-**license-client.test.tsx**
-
-- ✅ license client › creates one device id, stored in the database and mirrored
-- ✅ license client › activates and becomes active; the raw key is kept only for re-checks
-- ✅ license client › refuses tokens it cannot verify or that belong to another device
-- ✅ license client › reports server, network and offline errors
-- ✅ license client › a successful re-check returns the device to active
-- ✅ license client › a failed re-check keeps the old token; revocation is remembered
-- ✅ license client › notices a clock that was wound back
-- ✅ license client › does nothing on re-check without a license
-- ✅ license client › deactivates, keeping the device id
-- ✅ license client › survives "delete all data" and stays out of backups
-- ✅ license client › labels devices and masks keys
-- ✅ demo mode › is a session flag that reloads the app
-- ✅ demo mode › shows the banner and lets the app through without a license
-- ✅ license screens › asks for a key, shows errors, then opens the app
-- ✅ license screens › says when it is offline, and offers the demo and a backup of existing data
-- ✅ license screens › re-checks silently when due
-- ✅ license screens › keeps working when the silent re-check fails, and waits a day before retrying
-
 **db.test.ts**
 
 - ✅ db layer › opens at the current schema version
 - ✅ db layer › initializes settings and starter services once
-
-**license-client.test.tsx**
-
-- ✅ license screens › blocks after the grace period, still exports, and Retry unlocks
-
-**db.test.ts**
-
 - ✅ db layer › keeps noShowCount consistent with status changes
 - ✅ db layer › soft deletes, restores, cascades to pets and purges after 30 days
-
-**license-client.test.tsx**
-
-- ✅ license screens › shows the revoked screen with support, and can start over
-- ✅ license screens › works without buy and support settings
-- ✅ license screens › Settings shows the masked key and deactivates after confirming
 
 **appointments.test.ts**
 
@@ -175,56 +227,17 @@ Command: `npm run test:all` (typecheck → lint → unit + coverage → build �
 - ✅ payments › tip presets on post-discount amount
 - ✅ payments › is never negative
 
-**license-api.test.ts**
-
-- ✅ POST /api/activate › returns a signed token for a valid key and counts the use
-- ✅ POST /api/activate › rejects: unknown key (404)
-- ✅ POST /api/activate › rejects: success false
-- ✅ POST /api/activate › rejects: refunded
-- ✅ POST /api/activate › rejects: chargebacked
-- ✅ POST /api/activate › rejects: open dispute
-- ✅ POST /api/activate › rejects: Gumroad 500
-- ✅ POST /api/activate › accepts a dispute the seller won
-- ✅ POST /api/activate › reports a Gumroad timeout as gumroad_unavailable
-- ✅ POST /api/activate › allows up to MAX_DEVICES, then refuses and gives the use back
-- ✅ POST /api/activate › honours a custom MAX_DEVICES
-- ✅ POST /api/activate › skips the decrement without an access token and logs a warning
-- ✅ POST /api/activate › still reports the limit if the decrement fails
-- ✅ POST /api/activate › rejects a bad body: not JSON
-- ✅ POST /api/activate › rejects a bad body: short key
-- ✅ POST /api/activate › rejects a bad body: bad device id
-- ✅ POST /api/activate › rejects a bad body: long label
-- ✅ POST /api/activate › rejects bodies over 2 KB, declared or actual
-- ✅ POST /api/activate › only accepts the app origin (localhost outside production)
-- ✅ POST /api/activate › refuses to run without its configuration, before touching Gumroad
-- ✅ POST /api/recheck › returns a fresh token without counting a use
-- ✅ POST /api/recheck › marks refunded purchases as revoked
-- ✅ POST /api/recheck › passes on invalid and unavailable
-- ✅ POST /api/recheck › rejects a forged token, another key, a bad body and missing config
-- ✅ POST /api/deactivate › decrements the uses count
-- ✅ POST /api/deactivate › says so when it cannot free the slot
-- ✅ POST /api/deactivate › requires a matching token and configuration
-- ✅ device slots (Gumroad uses count) › only activate increments; recheck never does; deactivate only decrements
-
-**license-token.test.ts**
-
-- ✅ activation token › signs and verifies a round trip
-- ✅ activation token › rejects a tampered payload, tampered signature, wrong key and junk
-- ✅ license state machine › has no token → unlicensed, even if marked revoked
-- ✅ license state machine › is active up to and including recheckAfter
-- ✅ license state machine › needs a recheck after recheckAfter, through graceUntil
-- ✅ license state machine › expires after graceUntil
-- ✅ license state machine › revoked wins over time
-- ✅ license state machine › treats a clock set back more than a day as needs_recheck
-- ✅ license state machine › does not let a rewound clock undo an expired grace period
-- ✅ repository secrets › contains no private JWK
-- ✅ repository secrets › the detector does catch a real private key
-
 **components.test.tsx**
 
 - ✅ components › price breakdown shows every traceable line
 - ✅ components › status and vaccine chips use text, not just color
 - ✅ components › phone input formats as you type and emits digits
+
+**identity.test.ts**
+
+- ✅ app identity › shows the new name
+- ✅ app identity › keeps the identifiers that existing installs depend on
+- ✅ app identity › does not derive the default business name from the app name
 
 ## End-to-end tests (Playwright), all passing on both projects
 
@@ -263,7 +276,7 @@ Spec 16 (`16-license`) is new in v1.1. Spec 15 (`15-pwa`) and the second test in
 ## Manual checks (§8.3)
 
 - `npm run build && npm run preview`: the app is served from `http://localhost:4173` and works. The e2e suite runs against exactly this.
-- Manifest valid: name and short name "GroomBook", `display: standalone`, `start_url: /`, theme colour, 192/512 PNG icons and a 512 maskable icon. All icons are served as `image/png`, as checked by `15-pwa`.
+- Manifest valid: name and short name "GroomDue", `display: standalone`, `start_url: /`, theme colour, 192/512 PNG icons and a 512 maskable icon. All icons are served as `image/png`, as checked by `15-pwa`.
 - Service worker reaches `activated`, as checked by `15-pwa`. With the network off, the app reloads and full CRUD works, as checked by `10-offline`.
 - I reviewed the screenshots by eye. The review led to four layout fixes, listed below.
 
@@ -325,6 +338,8 @@ Fixes made after reviewing the screenshots (code changes, not test changes):
 **Gumroad calls checked against the official docs (gumroad.com/api, 12/22/2026):** `POST /v2/licenses/verify` takes `product_id`, `license_key`, `increment_uses_count`; `PUT /v2/licenses/decrement_uses_count` takes `access_token`, `product_id`, `license_key`. The code sends exactly these. This replaces the earlier caveat about the decrement endpoint.
 
 **Limits of this testing.** Gumroad was never contacted: its answers are mocked, taken from the API documentation. Nothing was tested against a real Vercel deployment (the functions run under Vitest as plain functions), so the first real purchase on a deployed copy is the final check. Vercel's handling of the `.js` import extensions and the named `POST` exports follows its documentation but was not run here.
+
+**Rename to GroomDue.** The visible name changed; `tests/unit/identity.test.ts` pins what must not change (`APP_SLUG`, database name, backup format and file names, `gb-*` localStorage keys, default business name), so existing data, backups and licenses keep working. The e2e assertions on the visible name (manifest, activation heading, backup error text) were updated to the new name; nothing else in the tests changed.
 
 ## Known limitations
 
