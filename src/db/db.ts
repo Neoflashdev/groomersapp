@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import { APP_SLUG } from '@/config';
 import { applySchemaHistory } from './migrations';
+import { isDemoMode } from '@/license/demo';
 import type {
   Acknowledgment,
   Appointment,
@@ -32,7 +33,8 @@ export class GroomBookDB extends Dexie {
   }
 }
 
-export const db = new GroomBookDB();
+// Demo mode gets its own database, so real records are never touched.
+export const db = new GroomBookDB(isDemoMode() ? `${APP_SLUG}-demo` : APP_SLUG);
 
 export const ALL_TABLES = [
   'owners',

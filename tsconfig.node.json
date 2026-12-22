@@ -35,6 +35,8 @@
     "src/config.ts",
     "src/db/schema.ts",
     "src/db/seed/demo.ts",
-    "src/domain"
+    "src/domain",
+    "src/license/token.ts",
+    "api"
   ]
 }

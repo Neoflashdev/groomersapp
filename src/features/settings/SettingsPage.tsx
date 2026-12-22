@@ -12,6 +12,7 @@ import { PhoneInput } from '@/components/shared';
 import { useFeedback } from '@/components/feedback';
 import { InstallButton, IosInstallHint } from '@/pwa/pwa';
 import { APP_NAME, APP_VERSION } from '@/config';
+import { LicenseSection } from '@/license/LicenseSection';
 
 const SAMPLE = {
   ownerFirstName: 'Jamie',
@@ -154,6 +155,8 @@ export function SettingsPage() {
           <p>Storage information is not available in this browser.</p>
         )}
       </Card>
+
+      <LicenseSection />
 
       <SectionTitle>App</SectionTitle>
       <Card className="space-y-3">

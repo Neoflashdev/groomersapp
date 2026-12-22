@@ -1,6 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
+import { generateKeyPairSync } from 'node:crypto';
 
 const PORT = 4173;
+
+// A throwaway license key pair per run. Workers inherit it from this process; nothing is written to disk.
+if (!process.env.E2E_LICENSE_PRIVATE) {
+  const pair = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  process.env.E2E_LICENSE_PRIVATE = JSON.stringify(pair.privateKey.export({ format: 'jwk' }));
+  process.env.E2E_LICENSE_PUBLIC = JSON.stringify(pair.publicKey.export({ format: 'jwk' }));
+}
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -23,9 +31,16 @@ export default defineConfig({
     { name: 'mobile-pixel7', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
+    // Built into dist-e2e so a bundle holding the test key can never be deployed by mistake.
+    command: `npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port ${PORT} --strictPort`,
+    env: {
+      ...(process.env as Record<string, string>),
+      VITE_LICENSE_PUBLIC_KEY: process.env.E2E_LICENSE_PUBLIC!,
+      VITE_SUPPORT_EMAIL: 'support@example.com',
+      VITE_BUY_URL: 'https://example.com/buy',
+    },
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 240_000,
     stdout: 'ignore',
     stderr: 'pipe',

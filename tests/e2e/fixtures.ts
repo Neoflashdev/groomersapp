@@ -1,15 +1,69 @@
 import { test as base, expect, type Page, type Download } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { newPayload, signToken, DAY_MS } from '../../src/license/token';
+
+export const TEST_KEY = 'TEST0000-AAAA1111-BBBB2222-CCCC9876';
+export const TEST_DEVICE = '123e4567-e89b-42d3-a456-426614174000';
+
+/** A token signed with this run's throwaway key; `ageDays` is how long ago it was issued. */
+export function testToken(deviceId = TEST_DEVICE, ageDays = 0): Promise<string> {
+  const payload = newPayload('e2e', deviceId, 'buyer@example.com', Date.now() - ageDays * DAY_MS);
+  return signToken(payload, JSON.parse(process.env.E2E_LICENSE_PRIVATE!) as JsonWebKey);
+}
+
+export async function licenseRecord(ageDays = 0, extra: Record<string, unknown> = {}) {
+  return {
+    id: 'license',
+    deviceId: TEST_DEVICE,
+    deviceLabel: 'Test device',
+    token: await testToken(TEST_DEVICE, ageDays),
+    licenseKey: TEST_KEY,
+    lastSeenAt: 0,
+    lastCheckAt: Date.now() - ageDays * DAY_MS,
+    revoked: false,
+    savedAt: 1,
+    ...extra,
+  };
+}
+
+export interface LicenseOptions {
+  /** Start on an activated device (default). */
+  licensed: boolean;
+  tokenAgeDays: number;
+  revoked: boolean;
+  /** Console errors a test expects, such as the browser logging a mocked 403. */
+  allowedErrors: RegExp[];
+}
 
 /**
  * Shared fixture: every test fails if the page logs console.error or throws.
  */
-export const test = base.extend<{ errors: string[] }>({
+export const test = base.extend<LicenseOptions & { errors: string[]; activation: void }>({
+  licensed: [true, { option: true }],
+  tokenAgeDays: [0, { option: true }],
+  revoked: [false, { option: true }],
+  allowedErrors: [[], { option: true }],
+  activation: [
+    async ({ page, licensed, tokenAgeDays, revoked }, use) => {
+      if (licensed) {
+        const record = JSON.stringify(await licenseRecord(tokenAgeDays, { revoked }));
+        // Only on the first load, so later changes made by the app are kept.
+        await page.addInitScript((value) => {
+          if (localStorage.getItem('gb-e2e-seeded')) return;
+          localStorage.setItem('gb-e2e-seeded', '1');
+          localStorage.setItem('gb-license', value);
+        }, record);
+      }
+      await use();
+    },
+    { auto: true },
+  ],
   errors: [
-    async ({ page }, use) => {
+    async ({ page, allowedErrors }, use) => {
       const errors: string[] = [];
       page.on('console', (msg) => {
-        if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`);
+        if (msg.type() === 'error' && !allowedErrors.some((r) => r.test(msg.text())))
+          errors.push(`console.error: ${msg.text()}`);
       });
       page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
       await use(errors);

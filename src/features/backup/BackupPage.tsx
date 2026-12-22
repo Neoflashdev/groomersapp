@@ -10,6 +10,7 @@ import { Banner, Button, Card, Modal, PageHeader, SectionTitle } from '@/compone
 import { useFeedback } from '@/components/feedback';
 import { createBackup, importBackup } from './backupService';
 import { LoadDemoButton } from './LoadDemoButton';
+import { isDemoMode } from '@/license/demo';
 
 export function BackupPage() {
   const settings = useSettings();
@@ -19,6 +20,7 @@ export function BackupPage() {
   const [importError, setImportError] = useState<string | null>(null);
   const [preview, setPreview] = useState<{ backup: BackupFile; counts: Record<BackupTableName, number>; fileName: string } | null>(null);
   const [mode, setMode] = useState<'replace' | 'merge'>('merge');
+  const demo = isDemoMode();
 
   const doExport = async () => {
     setBusy(true);
@@ -78,13 +80,14 @@ export function BackupPage() {
       <Banner tone="blue">
         Your data is stored only on this device. Export a backup regularly and keep it somewhere safe (email it to yourself or save it to cloud storage).
       </Banner>
+      {demo && <p className="mt-2 font-medium">Backup export and import are turned off in demo mode.</p>}
 
       <SectionTitle>Export</SectionTitle>
       <Card className="space-y-3">
         <p>
           Last backup: <strong data-testid="last-backup">{settings.lastBackupAt ? formatDateTime(settings.lastBackupAt) : 'Never'}</strong>
         </p>
-        <Button variant="primary" onClick={doExport} disabled={busy}>
+        <Button variant="primary" onClick={doExport} disabled={busy || demo}>
           <Download size={18} aria-hidden="true" /> Export full backup
         </Button>
         <p className="text-sm text-slate-600 dark:text-slate-400">Includes all clients, pets, appointments, payments, settings and photos.</p>
@@ -94,7 +97,8 @@ export function BackupPage() {
       <Card className="space-y-3">
         <label
           htmlFor="import-file"
-          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 font-medium hover:bg-slate-50 focus-within:ring-2 focus-within:ring-accent-500 dark:border-slate-600 dark:bg-slate-800"
+          aria-disabled={demo}
+          className="aria-disabled:pointer-events-none aria-disabled:opacity-50 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 font-medium hover:bg-slate-50 focus-within:ring-2 focus-within:ring-accent-500 dark:border-slate-600 dark:bg-slate-800"
         >
           <Upload size={18} aria-hidden="true" /> Choose backup file
         </label>
@@ -104,6 +108,7 @@ export function BackupPage() {
           accept="application/json,.json"
           className="sr-only"
           data-testid="import-input"
+          disabled={demo}
           onChange={(e) => {
             void onFile(e.target.files?.[0]);
             e.target.value = '';

@@ -173,7 +173,9 @@ export function emptyPet(ownerId: string, defaultWeeks: number): Omit<Pet, keyof
 
 export async function deleteAllData(): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
+    const license = await db.table('settings').get('license');
     for (const t of db.tables) await t.clear();
+    if (license) await db.table('settings').put(license); // deleting data is not deactivating
   });
 }
 

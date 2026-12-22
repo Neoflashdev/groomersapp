@@ -15,6 +15,8 @@ import { defaultSettings } from '@/domain/defaults';
 export async function readAllTables(): Promise<BackupTables> {
   const out: Record<string, unknown[]> = {};
   for (const t of JSON_TABLES) out[t] = await db.table(t).toArray();
+  // The license row (with the raw key) never goes into a backup.
+  out.settings = (out.settings as Array<{ id: string }>).filter((r) => r.id === 'settings');
   const photos = await db.photos.toArray();
   out.photos = await Promise.all(
     photos.map(async ({ blob, ...meta }) => ({ ...meta, data: await blobToBase64(blob) })),
@@ -40,9 +42,11 @@ export async function importBackup(backup: BackupFile, mode: 'replace' | 'merge'
   const photos = photosFromBackup(tables);
   await db.transaction('rw', db.tables, async () => {
     if (mode === 'replace') {
+      const license = await db.table('settings').get('license');
       for (const t of BACKUP_TABLES) await db.table(t).clear();
       for (const t of JSON_TABLES) await db.table(t).bulkAdd(tables[t]);
       await db.photos.bulkAdd(photos);
+      if (license) await db.table('settings').put(license);
     } else {
       for (const t of JSON_TABLES) {
         const existing = (await db.table(t).toArray()) as Array<{ id: string; updatedAt: string }>;

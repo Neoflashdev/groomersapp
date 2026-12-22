@@ -11,7 +11,7 @@ export default defineConfig({
     include: ['tests/unit/**/*.test.{ts,tsx}'],
     coverage: {
       provider: 'v8',
-      include: ['src/domain/**/*.ts'],
+      include: ['src/domain/**/*.ts', 'src/license/**/*.{ts,tsx}', 'api/**/*.ts'],
       reporter: ['text', 'json-summary', 'html'],
       thresholds: { lines: 90 },
     },

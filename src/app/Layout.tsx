@@ -21,6 +21,7 @@ import { APP_NAME } from '@/config';
 import { cx } from '@/components/ui';
 import { GlobalSearch } from './GlobalSearch';
 import { InstallButton } from '@/pwa/pwa';
+import { LicenseBanner } from '@/license/LicenseBanner';
 
 export const MAIN_TABS = [
   { to: '/', label: 'Today', icon: Home, end: true },
@@ -129,7 +130,10 @@ export function Layout({ children }: { children?: ReactNode }) {
       </aside>
 
       <main id="main" ref={mainRef} className="pb-28 pt-4 md:pb-10 md:pl-60">
-        <div className="mx-auto max-w-5xl px-3 md:px-6">{children ?? <Outlet />}</div>
+        <div className="mx-auto max-w-5xl px-3 md:px-6">
+          <LicenseBanner />
+          {children ?? <Outlet />}
+        </div>
       </main>
 
       <nav

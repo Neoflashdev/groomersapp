@@ -2,6 +2,22 @@
 
 GroomBook keeps your client records, rebooking and payments on your own phone or computer. It works without internet, and nothing is sent anywhere.
 
+## Activating GroomBook
+
+The first time you open GroomBook it asks for your **license key**.
+
+1. Find the key in the receipt email Gumroad sent you, or in your Gumroad library next to GroomBook.
+2. Type or paste it into **License key** and tap **Activate**. You need internet for this step only.
+3. That's it. GroomBook now works without internet, on this device.
+
+Good to know:
+
+- One key works on up to **3 devices** (for example your phone, tablet and laptop). To move GroomBook, open **More → Settings → License** on the old device and tap **Deactivate this device**. Back up first (section 7).
+- About once a month GroomBook quietly checks your license when you are online. You will not notice. If a device stays offline for a very long time (about two months past that check), GroomBook asks you to **connect to the internet once**. Your clients are safe, and you can still tap **Export backup** on that screen.
+- Not sure yet? Tap **Try the demo** on the first screen. It shows made-up clients, resets every time you open the app, and never touches your real records.
+- A refunded purchase stops working. You can still export a backup of your records.
+- Trouble? Use the **Email support** link on the activation screen.
+
 ## 1. Install it
 
 - **iPhone or iPad:** open the link in Safari. Tap **Share**, then **Add to Home Screen**.

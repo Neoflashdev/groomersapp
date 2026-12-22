@@ -4,6 +4,9 @@ import { ensureInitialized, purgeDeleted } from '@/db/repo';
 import { FeedbackProvider } from '@/components/feedback';
 import { EmptyState, LinkButton } from '@/components/ui';
 import { UpdateToast } from '@/pwa/pwa';
+import { loadDemoData } from '@/db/seed/loadDemo';
+import { isDemoMode } from '@/license/demo';
+import { LicenseGate } from '@/license/LicenseGate';
 import { Layout } from './Layout';
 import { ThemeController } from './theme';
 import { Today } from '@/features/today/Today';
@@ -26,19 +29,25 @@ import { SettingsPage } from '@/features/settings/SettingsPage';
 import { RecentlyDeleted } from '@/features/settings/RecentlyDeleted';
 import { More } from '@/features/settings/More';
 
+let startup: Promise<void> | null = null;
+/** Runs once per page load (React may mount effects twice in development). */
+function initStorage(): Promise<void> {
+  startup ??= (async () => {
+    await ensureInitialized();
+    if (isDemoMode()) await loadDemoData(); // the demo starts fresh every time
+    await purgeDeleted(30);
+  })();
+  return startup;
+}
+
 export function App() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    (async () => {
-      try {
-        await ensureInitialized();
-        await purgeDeleted(30);
-        setReady(true);
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'The app could not open its storage.');
-      }
-    })();
+    initStorage().then(
+      () => setReady(true),
+      (e) => setError(e instanceof Error ? e.message : 'The app could not open its storage.'),
+    );
   }, []);
 
   if (error)
@@ -56,6 +65,7 @@ export function App() {
       <FeedbackProvider>
         <ThemeController />
         <UpdateToast />
+        <LicenseGate>
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Today />} />
@@ -88,6 +98,7 @@ export function App() {
             />
           </Route>
         </Routes>
+        </LicenseGate>
       </FeedbackProvider>
     </BrowserRouter>
   );

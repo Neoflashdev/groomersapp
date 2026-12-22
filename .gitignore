@@ -5,6 +5,11 @@ coverage
 playwright-report
 test-results
 blob-report
+dist-e2e
+.env
+.env.*
+!.env.example
+.vercel
 screenshots
 *.log
 .DS_Store
