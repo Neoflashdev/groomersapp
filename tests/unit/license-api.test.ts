@@ -235,3 +235,50 @@ describe('device slots (Gumroad uses count)', () => {
     expect(sent).toHaveLength(4);
   });
 });
+
+/** What Gumroad can say about a license, and what both endpoints must answer. */
+const gumroadSaysNo: Array<[string, () => Response, { code: string; status: number }, { code: string; status: number }]> = [
+  ['refunded', () => sale({ refunded: true }), { code: 'refunded', status: 403 }, { code: 'revoked', status: 403 }],
+  ['chargebacked', () => sale({ chargebacked: true }), { code: 'refunded', status: 403 }, { code: 'revoked', status: 403 }],
+  ['disputed, not won', () => sale({ disputed: true, dispute_won: false }), { code: 'refunded', status: 403 }, { code: 'revoked', status: 403 }],
+  ['disputed, flags missing dispute_won', () => sale({ disputed: true }), { code: 'refunded', status: 403 }, { code: 'revoked', status: 403 }],
+  ['refunded and dispute won (refund still wins)', () => sale({ refunded: true, disputed: true, dispute_won: true }), { code: 'refunded', status: 403 }, { code: 'revoked', status: 403 }],
+  ['disabled key (404 with message)', () => reply(404, { success: false, message: 'This license key has been disabled.' }), { code: 'invalid_key', status: 404 }, { code: 'invalid_key', status: 404 }],
+  ['disabled key (200, success false)', () => reply(200, { success: false, message: 'This license key has been disabled.' }), { code: 'invalid_key', status: 404 }, { code: 'invalid_key', status: 404 }],
+  ['success but no purchase', () => reply(200, { success: true, uses: 1 }), { code: 'invalid_key', status: 404 }, { code: 'invalid_key', status: 404 }],
+];
+
+describe('Gumroad says no: activate and recheck both refuse', () => {
+  it.each(gumroadSaysNo)('%s', async (_name, response, onActivate, onRecheck) => {
+    const token = await freshToken(); // a good activation first, so recheck has a real token
+    gumroad.mockImplementation(async () => response());
+    const a = await call(activate(req(activateBody)));
+    expect([a.status, a.body.error]).toEqual([onActivate.status, onActivate.code]);
+    expect(a.body.token).toBeUndefined();
+    const r = await call(recheck(req({ token, licenseKey: KEY })));
+    expect([r.status, r.body.error]).toEqual([onRecheck.status, onRecheck.code]);
+    expect(r.body.token).toBeUndefined();
+    expect((r.body as unknown as { revoked?: boolean }).revoked).toBe(onRecheck.code === 'revoked' ? true : undefined);
+  });
+
+  it('still accepts a dispute the seller won, on both', async () => {
+    const token = await freshToken();
+    gumroad.mockImplementation(async () => sale({ disputed: true, dispute_won: true }));
+    const a = await call(activate(req(activateBody)));
+    const r = await call(recheck(req({ token, licenseKey: KEY })));
+    expect([a.status, r.status]).toEqual([200, 200]);
+    expect(await readToken(a.body.token, keys.publicJwk)).not.toBeNull();
+    expect(await readToken(r.body.token, keys.publicJwk)).not.toBeNull();
+  });
+
+  it('never issues a token when Gumroad cannot be reached or answers badly', async () => {
+    const token = await freshToken();
+    for (const bad of [() => reply(500, {}), () => reply(429, {}), () => new Response('<html>', { status: 200 })]) {
+      gumroad.mockImplementation(async () => bad());
+      const a = await call(activate(req(activateBody)));
+      const r = await call(recheck(req({ token, licenseKey: KEY })));
+      expect([a.body.error, r.body.error]).toEqual(['gumroad_unavailable', 'gumroad_unavailable']);
+      expect([a.body.token, r.body.token]).toEqual([undefined, undefined]);
+    }
+  });
+});
